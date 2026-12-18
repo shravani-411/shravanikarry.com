@@ -1,9 +1,22 @@
 // Daily GA4 traffic report for shravanikarry.com. No dependencies.
 // Env: GA_PROPERTY_ID, GA_ACCESS_TOKEN (analytics.readonly).
-// Prints yesterday vs day before: visitors, views, avg session duration, sources.
+// Prints yesterday vs day before in Asia/Kolkata dates: visitors, views,
+// avg session duration, sources. GA property reporting time zone must be
+// India time so API dates match IST calendar days (fixed 2026-12-18 after
+// Los Angeles reporting time made a morning run read an unfinished day as 0).
 const propertyId = process.env.GA_PROPERTY_ID;
 if (!propertyId || !process.env.GA_ACCESS_TOKEN) { console.error("Set GA_PROPERTY_ID and GA_ACCESS_TOKEN."); process.exit(1); }
 const token = process.env.GA_ACCESS_TOKEN;
+function istDate(daysAgo) {
+  const nowIst = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+  nowIst.setDate(nowIst.getDate() - daysAgo);
+  const y = nowIst.getFullYear();
+  const m = String(nowIst.getMonth() + 1).padStart(2, "0");
+  const d = String(nowIst.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+const yesterday = istDate(1);
+const dayBefore = istDate(2);
 async function report(range, metrics, dimensions = [], limit = 10) {
   const res = await fetch(`https://analyticsdata.googleapis.com/v1beta/properties/${propertyId}:runReport`, {
     method: "POST",
@@ -16,18 +29,18 @@ async function report(range, metrics, dimensions = [], limit = 10) {
 }
 const metrics = ["activeUsers", "newUsers", "sessions", "screenPageViews", "averageSessionDuration", "engagementRate"];
 const [cur, prev, sources, countries] = await Promise.all([
-  report({ startDate: "yesterday", endDate: "yesterday" }, metrics),
-  report({ startDate: "2daysAgo", endDate: "2daysAgo" }, metrics),
-  report({ startDate: "yesterday", endDate: "yesterday" }, ["sessions", "activeUsers"], ["sessionSourceMedium"], 8),
-  report({ startDate: "yesterday", endDate: "yesterday" }, ["activeUsers"], ["country"], 8),
+  report({ startDate: yesterday, endDate: yesterday }, metrics),
+  report({ startDate: dayBefore, endDate: dayBefore }, metrics),
+  report({ startDate: yesterday, endDate: yesterday }, ["sessions", "activeUsers"], ["sessionSourceMedium"], 8),
+  report({ startDate: yesterday, endDate: yesterday }, ["activeUsers"], ["country"], 8),
 ]);
 const c = cur[0]?.vals || metrics.map(() => 0);
 const p = prev[0]?.vals || metrics.map(() => 0);
 const dur = v => `${Math.floor(v / 60)}m ${Math.round(v % 60)}s`;
 const out = [
-  `## Daily traffic: shravanikarry.com (yesterday)`,
+  `## Daily traffic: shravanikarry.com (${yesterday}, IST)`,
   ``,
-  `| Metric | Yesterday | Day before |`,
+  `| Metric | ${yesterday} | ${dayBefore} |`,
   `| --- | --- | --- |`,
   `| Visitors | ${Math.round(c[0])} | ${Math.round(p[0])} |`,
   `| New visitors | ${Math.round(c[1])} | ${Math.round(p[1])} |`,
