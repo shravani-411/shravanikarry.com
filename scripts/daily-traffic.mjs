@@ -28,11 +28,13 @@ async function report(range, metrics, dimensions = [], limit = 10) {
   return (data.rows || []).map(r => ({ dims: (r.dimensionValues || []).map(d => d.value), vals: r.metricValues.map(m => Number(m.value)) }));
 }
 const metrics = ["activeUsers", "newUsers", "sessions", "screenPageViews", "averageSessionDuration", "engagementRate"];
-const [cur, prev, sources, countries] = await Promise.all([
+const [cur, prev, sources, countries, regions, cities] = await Promise.all([
   report({ startDate: yesterday, endDate: yesterday }, metrics),
   report({ startDate: dayBefore, endDate: dayBefore }, metrics),
   report({ startDate: yesterday, endDate: yesterday }, ["sessions", "activeUsers"], ["sessionSourceMedium"], 8),
-  report({ startDate: yesterday, endDate: yesterday }, ["activeUsers"], ["country"], 8),
+  report({ startDate: yesterday, endDate: yesterday }, ["activeUsers", "sessions", "screenPageViews"], ["country"], 8),
+  report({ startDate: yesterday, endDate: yesterday }, ["activeUsers", "sessions", "screenPageViews"], ["region"], 12),
+  report({ startDate: yesterday, endDate: yesterday }, ["activeUsers", "sessions", "screenPageViews"], ["city"], 12),
 ]);
 const c = cur[0]?.vals || metrics.map(() => 0);
 const p = prev[0]?.vals || metrics.map(() => 0);
@@ -53,6 +55,12 @@ const out = [
   ...(sources.length ? sources.map(r => `- ${r.dims[0]}: ${r.vals[0]} sessions, ${r.vals[1]} visitors`) : ["- No data"]),
   ``,
   `### Countries`,
-  ...(countries.length ? countries.map(r => `- ${r.dims[0]}: ${r.vals[0]} visitors`) : ["- No data"]),
+  ...(countries.length ? countries.map(r => `- ${r.dims[0]}: ${r.vals[0]} visitors, ${r.vals[1]} sessions, ${r.vals[2]} views`) : ["- No data"]),
+  ``,
+  `### Regions`,
+  ...(regions.length ? regions.map(r => `- ${r.dims[0]}: ${r.vals[0]} visitors, ${r.vals[1]} sessions, ${r.vals[2]} views`) : ["- No data"]),
+  ``,
+  `### Cities`,
+  ...(cities.length ? cities.map(r => `- ${r.dims[0]}: ${r.vals[0]} visitors, ${r.vals[1]} sessions, ${r.vals[2]} views`) : ["- No data"]),
 ];
 console.log(out.join("\n"));
