@@ -784,7 +784,7 @@ h1,h2,h3{font-family:"Playfair Display","EB Garamond",Georgia,serif}
 .artist-kanye{--card-a:#7a563e;--card-b:#2c1d13;--accent:#f3ddc2}
 .artist-kaleo{--card-a:#4e666b;--card-b:#1b2a2d;--accent:#cfe4e0}
 
-.top-songs{margin-top:44px}
+.top-songs{margin-top:44px;width:100%;max-width:100%;min-width:0}
 .top-songs-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .top-songs h3{margin:0;font-family:"Playfair Display","EB Garamond",Georgia,serif;font-weight:800;font-size:clamp(26px,3.6vw,36px);color:#f7f1fb}
 .songs-toggle{
@@ -804,18 +804,19 @@ h1,h2,h3{font-family:"Playfair Display","EB Garamond",Georgia,serif}
 .top-songs.is-open .songs-chevron{transform:rotate(180deg)}
 /* the list folds away and unfolds smoothly */
 .top-songs-panel{
-  display:grid;grid-template-rows:0fr;visibility:hidden;
+  display:grid;grid-template-rows:0fr;grid-template-columns:minmax(0,1fr);
+  width:100%;max-width:100%;min-width:0;visibility:hidden;
   transition:grid-template-rows .55s cubic-bezier(.2,.9,.3,1),visibility 0s linear .55s;
 }
 .top-songs.is-open .top-songs-panel{
   grid-template-rows:1fr;visibility:visible;
   transition:grid-template-rows .55s cubic-bezier(.2,.9,.3,1),visibility 0s;
 }
-.top-songs-panel-inner{overflow:hidden;min-height:0}
-.top-songs ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.top-songs-panel-inner{overflow:hidden;min-height:0;min-width:0;width:100%;max-width:100%}
+.top-songs ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:100%;min-width:0}
 @media(max-width:720px){.top-songs ol{grid-template-columns:1fr}}
 .top-songs li{
-  display:flex;align-items:center;gap:16px;
+  display:flex;align-items:center;gap:16px;min-width:0;max-width:100%;
   padding:14px 18px;border-radius:16px;color:#f7f1fb;
   background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(255,255,255,.025));
   border:1px solid rgba(242,234,246,.15);
@@ -825,8 +826,9 @@ h1,h2,h3{font-family:"Playfair Display","EB Garamond",Georgia,serif}
   box-shadow:0 6px 16px rgba(0,0,0,.4);
   transition:box-shadow .55s ease,transform .55s cubic-bezier(.2,.9,.3,1.3);
 }
-.top-songs .song-name{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
-.top-songs .song-artist{display:block;margin-top:2px;font-size:15px;color:#d8c8e8}
+.top-songs li>span{min-width:0}
+.top-songs .song-name{display:block;font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.2;overflow-wrap:break-word}
+.top-songs .song-artist{display:block;margin-top:2px;font-size:15px;color:#d8c8e8;overflow-wrap:break-word}
 @media (prefers-reduced-motion: reduce){
   .top-songs-panel,.top-songs.is-open .top-songs-panel,
   .songs-toggle .songs-chevron,.top-songs .song-cover{transition:none}
@@ -1076,7 +1078,7 @@ footer .big a:hover{text-decoration:underline;text-underline-offset:8px}
   border-color:var(--song-accent,#eec26a);border-width:1.5px;
   background:linear-gradient(150deg,rgba(255,255,255,.22),rgba(255,255,255,.07));
   box-shadow:0 16px 36px rgba(0,0,0,.45),0 0 26px rgba(238,194,106,.28),inset 0 0 0 1px rgba(255,255,255,.10);
-  transform:translateY(-3px) scale(1.015);
+  transform:translateY(-3px);
 }
 .top-songs li.is-lit .song-cover{transform:scale(1.06);box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 24px var(--song-accent,#eec26a)}
 
