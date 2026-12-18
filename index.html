@@ -1253,11 +1253,21 @@ footer .big a.is-drawn,footer .big a:active{background-size:100% 4px;text-decora
   .podcast-grid{gap:20px}
   .podcast-card{flex-basis:calc((100% - 40px)/3);max-width:calc((100% - 40px)/3)}
 }
+/* mobile top songs: compact rows, all eight scannable at a glance.
+   Placed last so it wins over the base and lit-row rules above;
+   desktop (two columns, larger covers) is untouched. */
+@media(max-width:720px){
+  .top-songs ol{gap:10px;margin-top:14px}
+  .top-songs li{gap:12px;padding:10px 12px;border-radius:14px;min-width:0}
+  .top-songs .song-cover{width:56px;height:56px;border-radius:8px}
+  .top-songs li>span{min-width:0}
+  .top-songs .song-name{font-size:16.5px;line-height:1.22;overflow-wrap:break-word}
+  .top-songs .song-artist{font-size:13.5px;line-height:1.3;margin-top:1px;overflow-wrap:break-word}
+  /* no scale-up on the lit row, so nothing pushes past the screen edge */
+  .top-songs li.is-lit{transform:translateY(-2px)}
+}
 </style>
-<script>
-(function(){var id="%VITE_GA_ID%";if(/^G-[A-Z0-9]+$/.test(id)){var s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id="+id;document.head.appendChild(s);window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments)};window.gtag("js",new Date());window.gtag("config",id);}})();
-</script>
-</head>
+<script>(function(){var id="%VITE_GA_ID%";if(/^G-[A-Z0-9]+$/.test(id)){var sc=document.createElement('script');sc.async=true;sc.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(sc);window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;gtag('js',new Date());gtag('config',id);}})();</script></head>
 <body>
 
 <div class="opening">
